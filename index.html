@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brasileirão Manager 27</title>
+<meta name="claude:search" content="Jogo de simulação do Brasileirão no navegador. Você escolhe um time da Série A ou da Série B de 2027, avança rodada por rodada e joga várias temporadas como presidente do clube, com orçamento, compra e venda de jogadores, acesso, rebaixamento e força dos times mudando a cada ano. Parecido com um jogo simples de gerente de futebol.">
+<style>
+:root{--bg:#eef3ea;--cd:#fff;--tx:#12231a;--mu:#587064;--ac:#0b6b3a;--ln:#d3ddd3;--me:#fff1b8;--bt:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1912;--cd:#16261c;--tx:#eaf2ea;--mu:#9db3a4;--ac:#2fb36a;--ln:#27402f;--me:#4a4012;--bt:#06150c}}
+:root[data-theme="dark"]{--bg:#0e1912;--cd:#16261c;--tx:#eaf2ea;--mu:#9db3a4;--ac:#2fb36a;--ln:#27402f;--me:#4a4012;--bt:#06150c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Trebuchet MS",system-ui,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:8px 0;letter-spacing:-.5px}
+h3{margin:18px 0 6px;font-size:16px}
+p{margin:6px 0}
+.mu{color:var(--mu);font-size:13px}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.t{background:var(--cd);color:var(--tx);border:2px solid var(--ln);border-radius:8px;padding:12px 6px;font-size:15px;font-weight:700}
+.b{width:100%;background:var(--ac);color:var(--bt);border:0;border-radius:8px;padding:14px;font-size:17px;font-weight:700;margin:8px 0}
+.top{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;gap:8px}
+.tabs{display:flex;gap:8px;margin:10px 0}
+.tab{flex:1;background:var(--cd);color:var(--tx);border:2px solid var(--ln);border-radius:8px;padding:8px;font-size:15px;font-weight:700}
+.tab.on{border-color:var(--ac)}
+.sc{overflow-x:auto;background:var(--cd);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 5px;text-align:right}
+th{color:var(--mu);font-size:12px}
+.n{text-align:left;width:100%}
+td:first-child,th:first-child{text-align:center;border-left:5px solid transparent}
+tr.me td{background:var(--me)}
+td.z1{border-left-color:#2fb36a}td.z2{border-left-color:#3b82f6}td.z4{border-left-color:#e5484d}
+.g{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:6px 8px;font-size:14px;border-bottom:1px solid var(--ln)}
+.g span:first-child{text-align:right}
+.g.me{background:var(--me)}
+.b.alt{background:var(--cd);color:var(--tx);border:2px solid var(--ac)}
+.m{grid-template-columns:1fr auto auto;align-items:center}.m span:first-child{text-align:left}
+.s{background:var(--ac);color:var(--bt);border:0;border-radius:6px;padding:6px 8px;font-size:13px;font-weight:700}
+button[disabled]{opacity:.35}
+#ov{position:fixed;inset:0;background:var(--bg);color:var(--tx);overflow:auto;z-index:9;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.campo{height:90px;border-radius:8px;margin:10px 0;background:linear-gradient(90deg,transparent 49.5%,#fff8 49.5% 50.5%,transparent 50.5%),#2e8b57;border:2px solid #fff8}
+.s.no{background:var(--cd);color:var(--tx);border:2px solid var(--ln)}
+.fim{background:var(--cd);border:2px solid var(--ac);border-radius:8px;padding:14px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="w" id="app"></div>
+<script>
+const A=[
+["Flamengo","G Rossi 79;D Léo Pereira 80;D Danilo 76;D Alex Sandro 74;D Ayrton Lucas 75;D Varela 75;M Paquetá 82;M De la Cruz 79;M Arrascaeta 81;M Jorginho 76;M Saul 77;A Pedro 80;A Samuel Lino 81;A Plata 79;A Carrascal 78;A Bruno Henrique 77"],
+["Palmeiras","G Carlos Miguel 76;D Gustavo Gómez 79;D Murilo 77;D Piquerez 78;D Khellven 74;D Marcos Rocha 72;M Raphael Veiga 78;M Andreas Pereira 77;M Mauricio 79;A Vitor Roque 76;A Flaco López 77;A Paulinho 76"],
+["Cruzeiro","G Cássio 74;D Fabrício Bruno 75;D Villalba 72;D William 72;D Jonathan Jesus 70;M Matheus Pereira 79;M Christian 73;M Lucas Romero 72;M Walace 71;A Kaio Jorge 79;A Bruno Rodrigues 73;A Wanderson 71"],
+["Atlético-MG","G Everson 75;D Lyanco 75;D Renan Lodi 76;D Bruno Fuchs 72;D Natanael 70;M Scarpa 72;M Alan Franco 73;M Igor Gomes 72;M Bernard 70;A Biel 71;A Dudu 72"],
+["Bahia","G Ronaldo 72;D Gabriel Xavier 70;D Kanu 71;D Arias 72;D Luciano Juba 74;M Jean Lucas 73;M Nestor 71;M Everton Ribeiro 74;M Michel Araújo 73;A Pulga 74;A Willian José 72;A Cauly 73;A Ademir 71"],
+["Grêmio","G Weverton 78;G Gabriel Grando 70;D Kannemann 73;D Jemerson 71;D Marlon 72;D Pavón 70;D Caio Paulista 72;M Villasanti 76;M Edenilson 72;M Cristaldo 74;A Braithwaite 74;A Aravena 73;A Enamorado 73;A Amuzu 72;A Tetê 71"],
+["Athletico-PR","G Santos 73;D Léo Godoy 71;D Esquivel 70;D Aguirre 70;M Christian 72;M Fernandinho 71;M Zapelli 72;A Pablo 72;A Viveros 71;A Mastriani 71"],
+["Fluminense","G Fábio 73;D Thiago Silva 77;D Freytes 72;D Ignácio 71;D Renê 70;M Martinelli 74;M Nonato 73;M Ganso 71;A Hulk 73;A Serna 73;A Canobbio 72;A Germán Cano 64"],
+["Corinthians","G Hugo Souza 73;D Gustavo Henrique 71;D André Ramalho 70;M Memphis Depay 74;M Garro 76;M Raniele 71;M Maycon 71;A Yuri Alberto 74;A Talles Magno 72;A Romero 72"],
+["São Paulo","G Rafael 75;D Arboleda 74;D Enzo Díaz 70;M Lucas Moura 69;M Bobadilla 73;M Alisson 72;A Calleri 73;A Luciano 75;A Ferreirinha 71"],
+["Fortaleza","G João Ricardo 72;D Brítez 71;D Kuscevic 72;D Tinga 70;M Pochettino 71;M Zé Welison 70;A Deyverson 72;A Lucero 72;A Moisés 70"],
+["Vasco","G Léo Jardim 74;D Robert Renan 72;D Lucas Piton 72;D Carlos Cuesta 71;M Hugo Moura 71;M Barros 71;A Rayan 72;A Nuno Moreira 71"],
+["Bragantino","G Cleiton 72;D Eduardo Santos 70;D Gustavo Marques 70;D Juninho Capixaba 70;M Jhon Jhon 71;M Lincoln 70;A Eduardo Sasha 73;A Mosquera 71;A Isidro Pitta 71"],
+["Santos","G Brazão 72;D Gil 70;D Luan Peres 70;D Escobar 70;M Neymar 77;M Coutinho 76;M Willian Arão 71;M Rincón 71;A Gabigol 78;A Rony 73;A Barreal 72;A Guilherme 72;A Tiquinho Soares 72"],
+["Coritiba","A Breno Lopes 75;M Josué 74;G Pedro Lucas 73"],
+["Vitória","A Erick 74;G Lucas Arcanjo 74;D Matheuzinho 73"],
+["Mirassol","G Walter 75;M Igor Formiga 75;D João Victor 75"],
+["Juventude","G Jandrei 71;M Rai 70;D Marcos Paulo 69"],
+["Novorizontino","M Rômulo 70;M Luis Oyama 69;G César 68"],
+["Vila Nova","A Janderson 69;M Higor Meritão 67;G Helton Leite 69"]];
+const B=[["Internacional",66,"A Sanabria 77;M Eliasson 76;M Alan Patrick 76"],["Botafogo",64,"M Danilo Santos 76;D Ferraresi 76;A Artur Cabral 74"],["Ceará",60,"A Saulo Mineiro 68;A Lopéz 68;M Vinicius Zanocelo 68"],["Goiás",58,"M Lourenço 69;G Tadeu 68;M Lucas Lima 68"],["Sport",58,"M Fernando Sobral 71;A Juan Alano 69;A Chrystian Barletta 69"],["Criciúma",57],["Remo",56],["Náutico",56],["CRB",56],["Chapecoense",54],["Atlético-GO",54],["Athletic",53],["Botafogo-SP",53],["Cuiabá",53],["Operário",52],["São Bernardo",52],["Maringá",48],["Santa Cruz",48],["Ferroviária",47],["Inter de Limeira",46]];
+const FL=[["River Plate",75],["Boca Juniors",73],["Estudiantes",72],["Peñarol",71],["Nacional",71],["Independiente del Valle",70],["Atlético Nacional",69],["Olimpia",68],["Colo-Colo",68],["Barcelona SC",67]],FS=[["Racing",72],["Lanús",70],["Independiente",69],["Cerro Porteño",69],["Liga de Quito",67],["Universidad de Chile",67],["Defensa y Justicia",66],["Millonarios",66],["Universidad Católica",66],["Bolívar",64]];
+const NEED={G:1,D:5,M:4,A:4},MIN={G:1,D:4,M:3,A:3},L={G:"GOL",D:"DEF",M:"MEI",A:"ATA"};
+let G;
+const $=id=>document.getElementById(id);
+function pois(l){let L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
+function sched(){let a=[...Array(20).keys()],r=[];for(let i=0;i<19;i++){let m=[];for(let j=0;j<10;j++){let x=a[j],y=a[19-j];m.push(i%2?[x,y]:[y,x])}r.push(m);a.splice(1,0,a.pop())}return r.concat(r.map(m=>m.map(p=>[p[1],p[0]])))}
+function save(){try{localStorage.setItem("bm27v3",JSON.stringify(G))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem("bm27v3"))}catch(e){return null}}
+function cont(){const d=load();if(d){G=d;show()}}
+function pr(g){return Math.max(.5,Math.round((g-52)**2/18*10)/10)}
+function mkSq(str,base){const l=str?str.split(";").map(x=>{const a=x.split(" ");return{p:a[0],n:a.slice(1,-1).join(" "),g:+a[a.length-1]}}):[];
+if(l.length&&base==null)base=l.reduce((s,x)=>s+x.g,0)/l.length-(l.length<8?8:2);
+for(const k in NEED){while(l.filter(x=>x.p==k).length<NEED[k])l.push({p:k,n:"Jogador "+L[k],g:Math.round(base+Math.random()*4-2),gen:1})}return l}
+function luOk(){const p=G.sq[G.me];return Object.keys(MIN).every(k=>p.filter(x=>x.p==k&&x.s).length==MIN[k])}
+function autoLu(){const p=G.sq[G.me];p.forEach(x=>x.s=0);for(const k in MIN)p.filter(x=>x.p==k).sort((a,b)=>b.g-a.g).slice(0,MIN[k]).forEach(x=>x.s=1)}
+function fo(i){if(G.teams[i].d==2)return G.teams[i].f;const p=G.sq[i];if(i==G.me){if(!luOk())autoLu();let t=0;for(const k in MIN){const st=p.filter(x=>x.p==k&&x.s&&!x.inj),bn=p.filter(x=>x.p==k&&!x.s&&!x.inj).sort((a,b)=>b.g-a.g),l=st.concat(bn).slice(0,MIN[k]);l.forEach(x=>t+=x.g);t+=(MIN[k]-l.length)*40}return t/11}let s=0;for(const k in MIN)p.filter(x=>x.p==k).sort((a,b)=>b.g-a.g).slice(0,MIN[k]).forEach(x=>s+=x.g);return s/11}
+function menu(){const d=load(),c=d&&d.teams?`<button class="b" onclick="cont()">Continuar: ${d.teams[d.me].n}, ${d.ano}</button>`:"";
+$("app").innerHTML='<h1>Brasileirão Manager 27</h1><p class="mu">Você é o presidente do clube: ganha dinheiro pela posição no campeonato e usa no mercado de transferências. Elencos e notas (GER) da Série A são estimativas e podem estar desatualizados. A Série B ainda tem jogadores genéricos.</p>'+c+["Série A","Série B"].map((s,d)=>`<h3>${s}</h3><div class="gr">`+(d?B:A).map((t,i)=>`<button class="t" onclick="newGame(${d*20+i})">${t[0]}</button>`).join("")+"</div>").join("")}
+function newGame(i){G={ano:2027,me:i,hist:[],cash:i<20?25:6,teams:[...A.map(t=>({n:t[0],d:0})),...B.map(t=>({n:t[0],d:1})),...FL.concat(FS).map(t=>({n:t[0],d:2,f:t[1]}))],sq:[...A.map(t=>mkSq(t[1])),...B.map(t=>mkSq(t[2]||"",44+t[1]*.3))]};season()}
+function season(){G.rd=0;G.last=[];G.S=G.teams.map(()=>({p:0,j:0,v:0,gp:0,gc:0}));G.rounds=[sched(),sched()];G.div=[0,1].map(d=>G.teams.map((t,i)=>i).filter(i=>G.teams[i].d==d));G.exp={};G.div.forEach(l=>l.slice().sort((a,b)=>fo(b)-fo(a)).forEach((i,k)=>G.exp[i]=k+1));G.v=G.teams[G.me].d;G.ev=[];G.pp=0;G.sq[G.me].forEach(x=>delete x.inj);{let b=G.div[1].slice().sort((a,c)=>fo(c)-fo(a)).slice(0,12);if(G.teams[G.me].d&&!b.includes(G.me))b[11]=G.me;G.cp={p:[...G.div[0],...b],h:[],c:null};G.cp.t=G.cp.p.slice()}if(G.teams.length>40){if(!G.q){const o=[...Array(20).keys()].sort((a,b)=>fo(b)-fo(a));G.q={lib:o.slice(0,6),sul:o.slice(6,12)}}const mk=(a,b)=>({p:[...a,...b],t:[...a,...b],h:[],c:null}),ix=n=>[...Array(10).keys()].map(i=>n+i);G.cl={lib:mk(G.q.lib,ix(40)),sul:mk(G.q.sul,ix(50))}}genOff();save();show()}
+function order(d){const S=G.S;return G.div[d].slice().sort((a,b)=>{const x=S[a],y=S[b];return y.p-x.p||y.v-x.v||(y.gp-y.gc)-(x.gp-x.gc)||y.gp-x.gp})}
+function next(n=1){G.ev=[];for(let q=0;q<n&&G.rd<38;q++){const F=G.sq.map((_,i)=>fo(i));[0,1].forEach(d=>{const r=G.rounds[d][G.rd].map(([h,a])=>{h=G.div[d][h];a=G.div[d][a];const x=G.S[h],y=G.S[a],e=(F[h]-F[a])/45,g=pois(Math.max(.2,1.45+2.2*e)),k=pois(Math.max(.2,1.05-2.2*e));x.j++;y.j++;x.gp+=g;x.gc+=k;y.gp+=k;y.gc+=g;if(g>k){x.p+=3;x.v++}else if(k>g){y.p+=3;y.v++}else{x.p++;y.p++}return[h,g,k,a]});if(d==G.teams[G.me].d)G.last=r});G.rd++;inj();cup();cont2();if(chk())break}save();show()}
+function nova(){const oa=order(0),ob=order(1),md=G.teams[G.me].d,pos=order(md).indexOf(G.me)+1;
+const inc=md?8+(21-pos)*.6+(pos<=4?10:0):30+(21-pos)*2+(pos==1?20:0)+(pos<=5?10:0);G.cash+=inc;
+G.hist.push({a:G.ano,c:G.teams[oa[0]].n,b:G.teams[ob[0]].n,m:pos+"º na Série "+(md?"B":"A")+", +R$ "+inc.toFixed(1)+" mi",k:G.cp&&G.cp.c!=null?G.teams[G.cp.c].n:"-",l:G.cl&&G.cl.lib.c!=null?G.teams[G.cl.lib.c].n:"-",s:G.cl&&G.cl.sul.c!=null?G.teams[G.cl.sul.c].n:"-"});
+[oa,ob].forEach(o=>o.forEach((i,k)=>{const d=(G.exp[i]-(k+1))*.25;G.sq[i].forEach(x=>{x.g=Math.max(40,Math.min(92,Math.round(x.g+d+(Math.random()-.5)*1.5)))})}));
+oa.slice(16).forEach(i=>G.teams[i].d=1);ob.slice(0,4).forEach(i=>G.teams[i].d=0);if(G.teams.length>40){const lb=oa.slice(0,5),ch=G.cp&&G.cp.c;lb.push(ch!=null&&!lb.includes(ch)?ch:oa[5]);G.q={lib:lb,sul:oa.slice(5).filter(i=>!lb.includes(i)).slice(0,6)};G.teams.forEach(t=>{if(t.d==2)t.f=Math.max(55,Math.min(80,t.f+(Math.random()-.5)*3))})}G.ano++;season()}
+function ko(c,k,N,P,L){if(!c||c.t.length<2)return;const F=G.teams.map((_,i)=>fo(i)),t=c.t.slice().sort(()=>Math.random()-.5),r=[],w=[];
+for(let i=0;i<t.length;i+=2){const a=t[i],b=t[i+1],e=(F[a]-F[b])/45,x=pois(Math.max(.2,1.45+2.2*e)),y=pois(Math.max(.2,1.05-2.2*e));let pen=0,v=x>y?a:b;if(x==y){pen=1;v=Math.random()<.5+(F[a]-F[b])/200?a:b}
+r.push([a,x,y,b,pen,v]);w.push(v);
+if(a==G.me||b==G.me){const gw=v==G.me;G.ev.push(`${L}, ${N[k]}: ${G.teams[a].n} ${x} x ${y} ${G.teams[b].n}${pen?" (pênaltis)":""}. ${gw?(k==3?"Você é o campeão da "+L+"! +R$ ":"Você avançou! +R$ ")+P[k]+" mi":"Você foi eliminado."}`);if(gw)G.cash+=P[k]}}
+c.h.push({n:N[k],r});c.t=w;if(w.length==1)c.c=w[0]}
+function cont2(){const k=[10,17,24,31].indexOf(G.rd);if(k<0||!G.cl)return;const N=["Oitavas","Quartas","Semifinal","Final"];ko(G.cl.lib,k,N,[6,10,16,30],"Libertadores");ko(G.cl.sul,k,N,[3,5,8,15],"Sul-Americana")}
+function koHtml(c,T){if(!c||!(c.p.includes(G.me)||c.c!=null))return"";let h=`<h3>${T}</h3>`;if(!c.h.length)return h+'<p class="mu">Seu time está na competição. Ela começa na rodada 10.</p>';const l=c.h[c.h.length-1],s=!c.p.includes(G.me)?"":c.c==G.me?"Você é o campeão! ":c.t.includes(G.me)?"Seu time segue vivo. ":"Seu time foi eliminado. ";h+=`<p class="mu">${s}${c.c!=null?"Campeão: "+G.teams[c.c].n+".":""}</p><p class="mu">${l.n}:</p>`;return h+l.r.map(([a,x,y,b,p,v])=>`<div class="g${a==G.me||b==G.me?" me":""}"><span>${G.teams[a].n}</span><b>${x} x ${y}${p?" (p)":""}</b><span>${G.teams[b].n}</span></div>`).join("")}
+function cup(){const c=G.cp,k=[7,14,21,28,35].indexOf(G.rd);if(!c||k<0||c.t.length<2)return;const N=["16 avos","Oitavas","Quartas","Semifinal","Final"],P=[2,3,5,8,20],F=G.sq.map((_,i)=>fo(i)),t=c.t.slice().sort(()=>Math.random()-.5),r=[],w=[];
+for(let i=0;i<t.length;i+=2){const a=t[i],b=t[i+1],e=(F[a]-F[b])/45,x=pois(Math.max(.2,1.45+2.2*e)),y=pois(Math.max(.2,1.05-2.2*e));let pen=0,v=x>y?a:b;if(x==y){pen=1;v=Math.random()<.5+(F[a]-F[b])/200?a:b}
+r.push([a,x,y,b,pen,v]);w.push(v);
+if(a==G.me||b==G.me){const gw=v==G.me;G.ev.push(`Copa do Brasil, ${N[k]}: ${G.teams[a].n} ${x} x ${y} ${G.teams[b].n}${pen?" (pênaltis)":""}. ${gw?(k==4?"Você é o campeão da Copa do Brasil! +R$ ":"Você avançou! +R$ ")+P[k]+" mi":"Você foi eliminado."}`);if(gw)G.cash+=P[k]}}
+c.h.push({n:N[k],r});c.t=w;if(w.length==1)c.c=w[0]}
+function cupHtml(){const c=G.cp;if(!c)return"";let h="<h3>Copa do Brasil</h3>";if(!c.h.length)return h+'<p class="mu">A Copa começa na rodada 7. As outras fases são nas rodadas 14, 21, 28 e 35.</p>';const l=c.h[c.h.length-1],s=!c.p.includes(G.me)?"Seu time não disputa a Copa.":c.c==G.me?"Você é o campeão!":c.t.includes(G.me)?"Seu time segue vivo.":"Seu time foi eliminado.";h+=`<p class="mu">${s}${c.c!=null&&c.c!=G.me?" Campeão: "+G.teams[c.c].n+".":""}</p><p class="mu">${l.n}:</p>`;return h+l.r.map(([a,x,y,b,p,v])=>`<div class="g${a==G.me||b==G.me?" me":""}"><span>${G.teams[a].n}</span><b>${x} x ${y}${p?" (p)":""}</b><span>${G.teams[b].n}</span></div>`).join("")}
+function scorer(t){const p=G.sq[t].filter(x=>x.p!="G"&&!x.inj),w=p.map(x=>(x.p=="A"?5:x.p=="M"?2:.7)*Math.pow(x.g/70,3)),s=w.reduce((a,b)=>a+b,0);let r=Math.random()*s;for(let i=0;i<p.length;i++){r-=w[i];if(r<=0)return p[i].n}return p[0].n}
+function watch(){const hs=G.last.find(r=>r[0]==G.me||r[3]==G.me);if(!hs)return;const[h,g,k,a]=hs,ev=[],N=G.teams;
+for(let i=0;i<g;i++)ev.push({m:1+Math.floor(Math.random()*90),s:h,n:scorer(h)});for(let i=0;i<k;i++)ev.push({m:1+Math.floor(Math.random()*90),s:a,n:scorer(a)});ev.sort((x,y)=>x.m-y.m);
+const o=document.createElement("div");o.id="ov";o.innerHTML=`<div class="w"><p class="mu">Rodada ${G.rd}</p><h1 id="ck">0'</h1><div class="campo"></div><div class="top"><b>${N[h].n}</b><b id="sc">0 x 0</b><b>${N[a].n}</b></div><div id="gl"></div><button class="b alt" id="pu" onclick="window._sk=1">Pular</button><button class="b" id="fc" style="display:none" onclick="document.getElementById('ov').remove()">Fechar</button></div>`;
+document.body.appendChild(o);window._sk=0;let m=0,sh=0,sa=0,i=0,gl="";
+const iv=setInterval(()=>{m=window._sk?90:m+1;while(i<ev.length&&ev[i].m<=m){const e=ev[i++];e.s==h?sh++:sa++;gl+=`<p><b>${e.n}</b> ${e.m}' (${N[e.s].n})</p>`}
+$("ck").textContent=m+"'";$("sc").textContent=sh+" x "+sa;$("gl").innerHTML=gl;if(m>=90){clearInterval(iv);$("pu").style.display="none";$("fc").style.display="block"}},220)}
+function inj(){const p=G.sq[G.me];p.forEach(x=>{if(x.inj){x.inj--;if(!x.inj)delete x.inj}else if(x.s&&Math.random()<.03){x.inj=2+Math.floor(Math.random()*7);G.ev.push(x.n+" se lesionou ("+x.inj+" rodadas)")}})}
+function chk(){const md=G.teams[G.me].d,pos=order(md).indexOf(G.me)+1,pp=G.pp||pos;G.pp=pos;if(G.rd==19){G.ev.push("Meio da temporada: o mercado reabriu");genOff();return 1}if(G.rd==38)return 1;if(pos>=17&&pp<17)G.ev.push("Seu time caiu para a zona de rebaixamento");if(!md&&pos<=5&&pp>5)G.ev.push("Seu time entrou no G5");return G.ev.length>0}
+function evHtml(){const li=G.sq[G.me].filter(x=>x.inj),e=(G.ev||[]).map(t=>`<p><b>${t}</b></p>`).join("");return(e?`<div class="fim">${e}</div>`:"")+(li.length?`<p class="mu">Lesionados: ${li.map(x=>x.n+" ("+x.inj+")").join(", ")}</p>`:"")}
+function genOff(){const p=G.sq[G.me].filter(x=>!x.gen).sort((a,b)=>b.g-a.g).slice(0,10),t=G.sq.map((_,i)=>i).filter(i=>i!=G.me&&G.teams[i].d==0);G.off=[];p.forEach(x=>{if(G.off.length<4&&Math.random()<.2+(x.g-60)/60)G.off.push({n:x.n,t:t[Math.floor(Math.random()*t.length)],v:Math.round(pr(x.g)*(.8+Math.random()*.7)*10)/10})})}
+function offHtml(){const o=G.off||[],m=G.msg?`<p class="mu">${G.msg}</p>`:"";if(!o.length)return m+'<p class="mu">Nenhuma proposta por enquanto. Novas propostas chegam a cada temporada.</p>';return m+o.map((f,k)=>{const x=G.sq[G.me].find(y=>y.n==f.n&&!y.gen);return`<div class="g m"><span>${f.n} <small class="mu">${G.teams[f.t].n} oferece${x?" · GER "+x.g+", vale R$ "+pr(x.g).toFixed(1):""}</small></span><b>R$ ${f.v.toFixed(1)}</b><span><button class="s" onclick="acc(${k})">Aceitar</button> <button class="s no" onclick="rej(${k})">Recusar</button></span></div>`}).join("")}
+function acc(k){const f=G.off[k],s=G.sq[G.me],j=s.findIndex(y=>y.n==f.n&&!y.gen);if(j<0||s.filter(y=>y.p==s[j].p).length<=MIN[s[j].p])G.msg="Você precisa de outro jogador nessa posição antes de vender.";else{const x=s[j];G.cash+=f.v;s.splice(j,1);G.sq[f.t].push(x);G.off.splice(k,1);G.msg=""}save();drawMk()}
+function rej(k){G.off.splice(k,1);G.msg="";save();drawMk()}
+function lu(){if(!luOk())autoLu();drawLu()}
+function drawLu(){const p=G.sq[G.me];
+let h=`<div class="top"><b>Escalação</b><span class="mu">Força: ${luOk()?fo(G.me).toFixed(1):"incompleta"}</span></div><p class="mu">Formação 4-3-3. Toque no botão do jogador para colocar ou tirar do time titular. Se faltar alguém, o jogo completa sozinho.</p><button class="b alt" onclick="show()">Voltar</button><button class="b alt" onclick="autoLu();save();drawLu()">Melhor time automático</button>`;
+for(const k in L){const n=p.filter(x=>x.p==k&&x.s).length;h+=`<h3>${L[k]} ${n}/${MIN[k]}</h3>`+p.map((x,j)=>[x,j]).filter(([x])=>x.p==k).sort((a,b)=>b[0].g-a[0].g).map(([x,j])=>`<div class="g m${x.s?" me":""}"><span>${x.n}${x.inj?" (lesionado "+x.inj+")":""}</span><b>${x.g}</b><button class="s ${x.s?"":"no"}" ${!x.s&&n>=MIN[k]?"disabled":""} onclick="tg(${j})">${x.s?"Titular":"Reserva"}</button></div>`).join("")}
+$("app").innerHTML=h;scrollTo(0,0)}
+function tg(j){const x=G.sq[G.me][j];x.s=x.s?0:1;save();drawLu()}
+function market(t,p){G.msg="";G.mk={t:t||"c",p:p||(G.mk?G.mk.p:"A")};save();drawMk()}
+function drawMk(){const{t,p}=G.mk,mine=G.sq[G.me];
+let h=`<div class="top"><b>Mercado</b><span class="mu">Caixa: R$ ${G.cash.toFixed(1)} mi</span></div><p class="mu">Elenco: ${mine.length}/22 · Força: ${fo(G.me).toFixed(1)}</p><button class="b alt" onclick="show()">Voltar</button><div class="tabs"><button class="tab${t=="c"?" on":""}" onclick="market('c')">Comprar</button><button class="tab${t=="v"?" on":""}" onclick="market('v')">Vender</button><button class="tab${t=="o"?" on":""}" onclick="market('o')">Ofertas (${(G.off||[]).length})</button></div>`;
+if(t=="c"){h+='<div class="tabs">'+Object.keys(L).map(k=>`<button class="tab${p==k?" on":""}" onclick="market('c','${k}')">${L[k]}</button>`).join("")+"</div>";
+const l=[];G.sq.forEach((s,i)=>{if(i!=G.me)s.forEach((x,j)=>{if(x.p==p&&!x.gen)l.push([i,j,x])})});l.sort((a,b)=>b[2].g-a[2].g);
+h+=l.slice(0,25).map(([i,j,x])=>{const c=pr(x.g),ok=G.cash>=c&&mine.length<22;return`<div class="g m"><span>${x.n} <small class="mu">${G.teams[i].n}</small></span><b>${x.g}</b><button class="s" ${ok?"":"disabled"} onclick="buy(${i},${j})">R$ ${c.toFixed(1)}</button></div>`}).join("")}
+else if(t=="o")h+=offHtml();else h+=mine.map((x,j)=>[x,j]).sort((a,b)=>"GDMA".indexOf(a[0].p)-"GDMA".indexOf(b[0].p)||b[0].g-a[0].g).map(([x,j])=>{const ok=mine.filter(y=>y.p==x.p).length>MIN[x.p];return`<div class="g m"><span>${L[x.p]} ${x.n}</span><b>${x.g}</b><button class="s" ${ok?"":"disabled"} onclick="sell(${j})">+${(pr(x.g)*.8).toFixed(1)}</button></div>`}).join("");
+$("app").innerHTML=h;scrollTo(0,0)}
+function buy(i,j){const x=G.sq[i][j],c=pr(x.g);if(G.cash<c||G.sq[G.me].length>=22)return;G.cash-=c;x.s=0;G.sq[G.me].push(x);G.sq[i][j]={n:"Jogador "+L[x.p],p:x.p,g:Math.max(45,x.g-8),gen:1};save();drawMk()}
+function sell(j){const s=G.sq[G.me],x=s[j];if(s.filter(y=>y.p==x.p).length<=MIN[x.p])return;G.cash+=pr(x.g)*.8;s.splice(j,1);if(!x.gen){const o=G.sq.map((_,i)=>i).filter(i=>i!=G.me&&G.teams[i].d==0);G.sq[o[Math.floor(Math.random()*o.length)]].push(x)}save();drawMk()}
+function show(){const o=G.teams,me=o[G.me],md=me.d,v=G.v,fim=G.rd==38,ord=order(v),pos=order(md).indexOf(G.me)+1;
+let h=`<div class="top"><b>${me.n}</b><span class="mu">Série ${md?"B":"A"} ${G.ano} · Rodada ${G.rd}/38</span></div><p class="mu">Força: ${fo(G.me).toFixed(1)} · Caixa: R$ ${G.cash.toFixed(1)} mi</p>`+evHtml();
+if(fim){const m=md?(pos<=4?"Acesso à Série A!":pos>=17?"Na vida real iria para a Série C. No jogo, você fica na Série B.":"Meio de tabela, sem acesso."):(pos==1?"Você é o campeão!":pos<=5?"Vaga na Libertadores!":pos<=11?"Vaga na Sul-Americana.":pos>=17?"Rebaixado para a Série B.":"Temporada tranquila, sem vaga e sem queda.");
+h+=`<div class="fim"><b>Campeão da Série A: ${o[order(0)[0]].n}</b><p><b>Campeão da Série B: ${o[order(1)[0]].n}</b></p><p>Seu time: ${pos}º na Série ${md?"B":"A"}. ${m}</p></div><button class="b" onclick="nova()">Receber o dinheiro e ir para a próxima temporada</button>`}
+else{if(G.rd==0||G.rd==19)h+='<button class="b alt" onclick="market(\'c\')">Mercado e propostas ('+(G.off||[]).length+')</button>';h+='<button class="b alt" onclick="lu()">Escalação</button><button class="b" onclick="next()">Próxima rodada</button><button class="b alt" onclick="next();watch()">Assistir ao jogo do meu time</button><button class="b" onclick="next(5)">Simular 5 rodadas</button>'}
+h+=`<div class="tabs"><button class="tab${v?"":" on"}" onclick="G.v=0;show()">Série A</button><button class="tab${v?" on":""}" onclick="G.v=1;show()">Série B</button></div>`;
+h+='<div class="sc"><table><tr><th>#</th><th class="n">Time</th><th>P</th><th>J</th><th>V</th><th>SG</th></tr>';
+ord.forEach((i,k)=>{const s=G.S[i],z=v?(k<4?"z1":k>15?"z4":""):(k<5?"z1":k<11?"z2":k>15?"z4":"");h+=`<tr class="${i==G.me?"me":""}"><td class="${z}">${k+1}</td><td class="n">${o[i].n}</td><td>${s.p}</td><td>${s.j}</td><td>${s.v}</td><td>${s.gp-s.gc}</td></tr>`});
+h+=`</table></div><p class="mu">${v?"Verde: acesso à Série A. Vermelho: zona de rebaixamento.":"Verde: Libertadores. Azul: Sul-Americana. Vermelho: rebaixamento."}</p>`;
+if(G.last.length)h+="<h3>Resultados da sua divisão</h3>"+G.last.map(([a,g,k,b])=>`<div class="g${a==G.me||b==G.me?" me":""}"><span>${o[a].n}</span><b>${g} x ${k}</b><span>${o[b].n}</span></div>`).join("");
+h+=koHtml(G.cl&&G.cl.lib,"Libertadores")+koHtml(G.cl&&G.cl.sul,"Sul-Americana")+cupHtml();if(G.hist.length)h+="<h3>Temporadas anteriores</h3>"+G.hist.map(x=>`<p class="mu">${x.a}: Série A ${x.c}, Série B ${x.b}, Copa ${x.k||"-"}, Libertadores ${x.l||"-"}, Sul-Americana ${x.s||"-"}. Você: ${x.m}.</p>`).join("");
+$("app").innerHTML=h;scrollTo(0,0)}
+menu();
+</script>
+</body>
+</html>
